@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VanAvailability</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <main class="layout">
+    <section class="panel" id="auth-panel">
+      <div class="brand">
+        <h1>VanAvailability</h1>
+        <p>Gerir a disponibilidade da carrinha em dias específicos.</p>
+      </div>
+      <div class="tabs">
+        <button id="show-login" class="tab-button active">Entrar</button>
+        <button id="show-signup" class="tab-button">Registar</button>
+      </div>
+      <div id="login-form" class="form-card">
+        <label>
+          Email
+          <input id="login-email" type="email" placeholder="nome@exemplo.com" required />
+        </label>
+        <label>
+          Password
+          <input id="login-password" type="password" placeholder="Password" required />
+        </label>
+        <button id="login-button" class="primary">Entrar</button>
+        <div class="separator">ou</div>
+        <button id="google-login-button" class="google">Entrar com Google</button>
+      </div>
+      <div id="signup-form" class="form-card hidden">
+        <label>
+          Email
+          <input id="signup-email" type="email" placeholder="nome@exemplo.com" required />
+        </label>
+        <label>
+          Password
+          <input id="signup-password" type="password" placeholder="Password" required />
+        </label>
+        <button id="signup-button" class="primary">Registar</button>
+      </div>
+      <div class="notice" id="auth-notice"></div>
+    </section>
+
+    <section class="panel hidden" id="dashboard-panel">
+      <header class="dashboard-header">
+        <div>
+          <h2>Bem-vindo, <span id="user-email"></span></h2>
+          <p>Gerencie os dias em que a carrinha está indisponível.</p>
+        </div>
+        <button id="signout-button" class="secondary">Sair</button>
+      </header>
+
+      <div class="card">
+        <div class="card-row">
+          <label>
+            Dia indisponível
+            <input id="availability-date" type="date" />
+          </label>
+          <button id="add-date-button" class="primary">Adicionar</button>
+        </div>
+        <div class="card-row">
+          <button id="load-google-button" class="secondary">Ligar Google Calendar</button>
+          <button id="sync-google-button" class="secondary">Sincronizar com Google</button>
+        </div>
+        <div class="notice" id="dashboard-notice"></div>
+      </div>
+
+      <div class="card">
+        <h3>Disponibilidade da carrinha</h3>
+        <ul id="availability-list" class="availability-list"></ul>
+      </div>
+
+      <div class="card hidden" id="google-status-card">
+        <h3>Google Calendar</h3>
+        <p id="google-status">Estado: não ligado</p>
+        <p>Quando ligado, os dias marcados são guardados como eventos no seu calendário.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, sans-serif;
+  background: #f4f6fb;
+  color: #1f2937;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+.layout {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.panel {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  margin-bottom: 24px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 2.75rem);
+}
+.brand p {
+  margin: 10px 0 0;
+  color: #4b5563;
+}
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin: 24px 0 16px;
+}
+.tab-button {
+  flex: 1;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: transparent;
+  color: #374151;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+.tab-button.active {
+  background: #2563eb;
+  color: white;
+  border-color: transparent;
+}
+.form-card {
+  display: grid;
+  gap: 16px;
+}
+.form-card.hidden {
+  display: none;
+}
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: #374151;
+}
+input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #d1d5db;
+  font-size: 1rem;
+}
+button {
+  border: none;
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+button.primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+button.secondary {
+  background: #e5e7eb;
+  color: #111827;
+}
+button.google {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+}
+.separator {
+  text-align: center;
+  color: #6b7280;
+  margin: 8px 0;
+}
+.notice {
+  margin-top: 16px;
+  color: #dc2626;
+  min-height: 22px;
+}
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.card {
+  background: #f9fafb;
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 18px;
+}
+.card-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.availability-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.availability-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+}
+.availability-item span {
+  font-size: 0.98rem;
+}
+.hidden {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  .dashboard-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
