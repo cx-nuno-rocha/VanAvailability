@@ -20,13 +20,22 @@ const dashboardNotice = document.getElementById("dashboard-notice");
 const availabilityDateInput = document.getElementById("availability-date");
 const addDateButton = document.getElementById("add-date-button");
 const availabilityList = document.getElementById("availability-list");
+const reservationNameInput = document.getElementById("reservation-name");
+const startTimeInput = document.getElementById("start-time");
+const endTimeInput = document.getElementById("end-time");
 const googleStatusCard = document.getElementById("google-status-card");
 const googleStatus = document.getElementById("google-status");
 const loadGoogleButton = document.getElementById("load-google-button");
 const syncGoogleButton = document.getElementById("sync-google-button");
+const prevMonthButton = document.getElementById("prev-month");
+const nextMonthButton = document.getElementById("next-month");
+const calendarMonthYear = document.getElementById("calendar-month-year");
+const calendarGrid = document.getElementById("calendar-grid");
 let currentUser = null;
 let googleAccessToken = null;
 let tokenClient = null;
+let calendarDate = new Date();
+calendarDate.setDate(1);
 
 function setNotice(element, message, isError = true) {
   element.textContent = message;
@@ -92,32 +101,64 @@ function updateDashboard() {
   renderAvailability();
 }
 
+function normalizeAvailabilityItem(item) {
+  if (!item) return null;
+  if (typeof item === "string") {
+    return {
+      id: item,
+      date: item,
+      from: "00:00",
+      to: "23:59",
+      reservedBy: "Reserva" ,
+    };
+  }
+  return {
+    id: item.id || `${item.date}|${item.from}|${item.to}|${item.reservedBy}`,
+    date: item.date,
+    from: item.from || "00:00",
+    to: item.to || "23:59",
+    reservedBy: item.reservedBy || "Reserva",
+  };
+}
+
 function renderAvailability() {
   availabilityList.innerHTML = "";
-  const availability = getAvailability(currentUser);
-  if (availability.length === 0) {
+  const rawAvailability = getAvailability(currentUser);
+  if (rawAvailability.length === 0) {
     availabilityList.innerHTML = "<li class='availability-item'><span>Não existem dias registados.</span></li>";
+    renderCalendar();
     return;
   }
-  availability.sort();
-  availability.forEach((date) => {
+  const availability = rawAvailability
+    .map(normalizeAvailabilityItem)
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a.date !== b.date) return a.date.localeCompare(b.date);
+      return a.from.localeCompare(b.from);
+    });
+  availability.forEach((entry) => {
     const li = document.createElement("li");
     li.className = "availability-item";
-    const label = document.createElement("span");
-    label.textContent = new Date(date).toLocaleDateString("pt-PT", { year: "numeric", month: "2-digit", day: "2-digit" });
+    const label = document.createElement("div");
+    label.innerHTML = `
+      <strong>${new Date(entry.date).toLocaleDateString("pt-PT", { year: "numeric", month: "2-digit", day: "2-digit" })}</strong>
+      <div>${entry.from} - ${entry.to}</div>
+      <div>Reservado por: <strong>${entry.reservedBy}</strong></div>
+    `;
     const removeButton = document.createElement("button");
     removeButton.className = "secondary";
     removeButton.textContent = "Remover";
-    removeButton.addEventListener("click", () => removeAvailability(date));
+    removeButton.addEventListener("click", () => removeAvailability(entry.id));
     li.appendChild(label);
     li.appendChild(removeButton);
     availabilityList.appendChild(li);
   });
+  renderCalendar();
 }
 
-function removeAvailability(date) {
+function removeAvailability(id) {
   const availability = getAvailability(currentUser);
-  const updated = availability.filter((item) => item !== date);
+  const updated = availability.filter((item) => normalizeAvailabilityItem(item).id !== id);
   saveAvailability(currentUser, updated);
   renderAvailability();
   setNotice(dashboardNotice, "Entrada removida.", false);
@@ -126,20 +167,33 @@ function removeAvailability(date) {
 async function addAvailability() {
   clearNotice(dashboardNotice);
   const date = availabilityDateInput.value;
-  if (!date) {
-    setNotice(dashboardNotice, "Escolha um dia antes de adicionar.");
+  const from = startTimeInput.value;
+  const to = endTimeInput.value;
+  const reservedBy = reservationNameInput.value.trim() || currentUser || "Reserva";
+  if (!date || !from || !to) {
+    setNotice(dashboardNotice, "Preencha a data e o intervalo horário.");
+    return;
+  }
+  if (from >= to) {
+    setNotice(dashboardNotice, "A hora de início deve ser anterior à hora de fim.");
     return;
   }
   const availability = getAvailability(currentUser);
-  if (availability.includes(date)) {
-    setNotice(dashboardNotice, "Dia já registado.");
-    return;
-  }
-  availability.push(date);
+  const newEntry = {
+    id: `${date}|${from}|${to}|${reservedBy}|${Date.now()}`,
+    date,
+    from,
+    to,
+    reservedBy,
+  };
+  availability.push(newEntry);
   saveAvailability(currentUser, availability);
   renderAvailability();
   availabilityDateInput.value = "";
-  setNotice(dashboardNotice, "Dia adicionado com sucesso.", false);
+  startTimeInput.value = "";
+  endTimeInput.value = "";
+  reservationNameInput.value = "";
+  setNotice(dashboardNotice, "Reserva adicionada com sucesso.", false);
 }
 
 async function registerUser() {
@@ -315,6 +369,85 @@ function initAuth() {
   }
 }
 
+function renderCalendar() {
+  if (!currentUser || !calendarGrid) return;
+  calendarGrid.innerHTML = "";
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+  calendarMonthYear.textContent = calendarDate.toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
+
+  const bookings = getAvailability(currentUser)
+    .map(normalizeAvailabilityItem)
+    .filter(Boolean);
+  const bookingsByDate = new Map();
+  bookings.forEach((entry) => {
+    const dateKey = entry.date;
+    if (!bookingsByDate.has(dateKey)) {
+      bookingsByDate.set(dateKey, []);
+    }
+    bookingsByDate.get(dateKey).push(entry);
+  });
+
+  const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const weekdaysRow = document.createElement("div");
+  weekdaysRow.className = "calendar-weekdays";
+  weekdays.forEach((day) => {
+    const item = document.createElement("span");
+    item.textContent = day;
+    weekdaysRow.appendChild(item);
+  });
+  calendarGrid.appendChild(weekdaysRow);
+
+  const firstDayIndex = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysContainer = document.createElement("div");
+  daysContainer.className = "calendar-days";
+
+  for (let i = 0; i < firstDayIndex; i += 1) {
+    const emptyCell = document.createElement("div");
+    emptyCell.className = "calendar-day empty";
+    daysContainer.appendChild(emptyCell);
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const dayCell = document.createElement("div");
+    dayCell.className = "calendar-day";
+    if (dateKey === new Date().toISOString().slice(0, 10)) {
+      dayCell.classList.add("today");
+    }
+
+    const number = document.createElement("div");
+    number.className = "calendar-day-number";
+    number.textContent = day;
+    dayCell.appendChild(number);
+
+    const dayBookings = bookingsByDate.get(dateKey) || [];
+    if (dayBookings.length === 0) {
+      const emptyText = document.createElement("p");
+      emptyText.className = "calendar-day-empty";
+      emptyText.textContent = "Sem reservas";
+      dayCell.appendChild(emptyText);
+    } else {
+      dayBookings.sort((a, b) => a.from.localeCompare(b.from)).forEach((entry) => {
+        const chip = document.createElement("div");
+        chip.className = "booking-chip";
+        chip.textContent = `${entry.from}-${entry.to} ${entry.reservedBy}`;
+        dayCell.appendChild(chip);
+      });
+    }
+
+    daysContainer.appendChild(dayCell);
+  }
+
+  calendarGrid.appendChild(daysContainer);
+}
+
+function changeCalendarMonth(offset) {
+  calendarDate.setMonth(calendarDate.getMonth() + offset);
+  renderCalendar();
+}
+
 showLogin.addEventListener("click", () => setActiveTab(true));
 showSignup.addEventListener("click", () => setActiveTab(false));
 signupButton.addEventListener("click", registerUser);
@@ -324,6 +457,8 @@ addDateButton.addEventListener("click", addAvailability);
 loadGoogleButton.addEventListener("click", requestGoogleAccessToken);
 syncGoogleButton.addEventListener("click", syncToGoogle);
 googleLoginButton.addEventListener("click", requestGoogleAccessToken);
+prevMonthButton.addEventListener("click", () => changeCalendarMonth(-1));
+nextMonthButton.addEventListener("click", () => changeCalendarMonth(1));
 
 window.addEventListener("load", () => {
   initAuth();

@@ -57,8 +57,22 @@
       <div class="card">
         <div class="card-row">
           <label>
-            Dia indisponível
+            Dia
             <input id="availability-date" type="date" />
+          </label>
+          <label>
+            Hora início
+            <input id="start-time" type="time" />
+          </label>
+          <label>
+            Hora fim
+            <input id="end-time" type="time" />
+          </label>
+        </div>
+        <div class="card-row">
+          <label>
+            Nome da reserva
+            <input id="reservation-name" type="text" placeholder="Quem reservou" />
           </label>
           <button id="add-date-button" class="primary">Adicionar</button>
         </div>
@@ -72,6 +86,26 @@
       <div class="card">
         <h3>Disponibilidade da carrinha</h3>
         <ul id="availability-list" class="availability-list"></ul>
+      </div>
+
+      <div class="card" id="booking-calendar-card">
+        <div class="calendar-header">
+          <button id="prev-month" class="secondary">Anterior</button>
+          <div>
+            <h3>Calendário de reservas</h3>
+            <p id="calendar-month-year"></p>
+          </div>
+          <button id="next-month" class="secondary">Seguinte</button>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3>Calendário público</h3>
+        <p>Visualize o calendário público antes de usar a sua conta Google.</p>
+        <div class="calendar-frame">
+          <iframe src="https://calendar.google.com/calendar/embed?src=deb003675a85e3df8a7c740081845e48aff28e0acde6bca1603b8bb72a4812f0%40group.calendar.google.com&ctz=Europe%2FLisbon" frameborder="0" scrolling="no"></iframe>
+        </div>
       </div>
 
       <div class="card hidden" id="google-status-card">

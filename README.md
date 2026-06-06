@@ -6,7 +6,8 @@ Uma aplicação front-end para gerir a disponibilidade da carrinha em determinad
 
 - Login com email e password usando armazenamento local do navegador.
 - Login opcional com conta Google para ligar o Google Calendar.
-- Gestão de dias em que a carrinha está indisponível.
+- Gestão de reservas com nome e horas.
+- Visualização de reservas em calendário mensal.
 - Sincronização opcional com Google Calendar usando eventos de dia inteiro.
 
 ## Como usar
@@ -14,8 +15,13 @@ Uma aplicação front-end para gerir a disponibilidade da carrinha em determinad
 1. Abra `index.html` no navegador ou publique o conteúdo no GitHub Pages.
 2. Registe uma nova conta com email e password.
 3. Faça login.
-4. Adicione dias em que a carrinha está indisponível.
-5. Se quiser ligar o Google Calendar, substitua `GOOGLE_CLIENT_ID` em `app.js` pelo seu Client ID e clique em "Ligar Google Calendar".
+5. Adicione reservas com data, hora de início, hora de fim e nome de quem reservou.
+6. Se quiser ligar o Google Calendar, substitua `GOOGLE_CLIENT_ID` em `app.js` pelo seu Client ID e clique em "Ligar Google Calendar".
+
+## Calendário público
+
+- O aplicativo também mostra um calendário público com o ID `deb003675a85e3df8a7c740081845e48aff28e0acde6bca1603b8bb72a4812f0@group.calendar.google.com`.
+- Essa visualização é independente do login e pode ser usada antes de configurar a sua conta Google.
 
 ## Instruções para GitHub Pages
 
